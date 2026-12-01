@@ -182,8 +182,12 @@ test("overview: clicking a deal, KPI or month opens its detail in a side panel, 
   await panel.getByRole("button", { name: /Carolina Charter Bus/ }).click();
   await expect(panel.getByRole("heading", { name: "Carolina Charter Bus" })).toBeVisible();
 
-  await page.locator(".vbar.peak").click(); // the biggest month in the fake data: $15,800
-  await expect(panel).toContainText("$15,800");
+  // The biggest month. Fake receipts are dated relative to today, so which month that is (and its
+  // total) depends on the calendar: read the total off the bar instead of hard-coding it.
+  const peak = page.locator(".vbar.peak");
+  const peakTotal = await peak.locator(".vbar-value").innerText();
+  await peak.click();
+  await expect(panel).toContainText(peakTotal);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
 

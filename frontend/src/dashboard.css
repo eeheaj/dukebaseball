@@ -176,19 +176,15 @@
   .detail-grid { grid-template-columns: 1fr; }
 }
 
-<<<<<<< HEAD
-/* Small text button (photo View link) */
-.link-btn { background: none; border: none; padding: 0; font: inherit; color: var(--duke); cursor: pointer; text-decoration: underline; }
-
 /* Small icon buttons at the end of a table row (e.g. edit receipt) */
 .table td.row-actions { width: 1%; text-align: right; padding-top: 10px; padding-bottom: 10px; }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
   background: none; border: none; border-radius: 8px; color: var(--muted); cursor: pointer;
 }
-.icon-btn:hover, .icon-btn:focus-visible { color: var(--duke); background: var(--bg); }
+.icon-btn:hover, .icon-btn:focus-visible { color: var(--accent); background: var(--bg); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-=======
+
 /* Phones */
 @media (max-width: 720px) {
   .nav-inner { padding: 0 12px; gap: 8px; justify-content: space-between; }
@@ -349,4 +345,9 @@ button.hbar:hover .hbar-name, .hbar.on .hbar-name { color: var(--accent); }
 .insight .pace-track { margin: 4px 0 8px; }
 
 @media (max-width: 720px) { .vbars { height: 180px; } }
->>>>>>> origin/main
+
+/* Phones: rows are cards, so the edit pencil sits in the card's top-right corner. */
+@media (max-width: 720px) {
+  .table tr:has(> .row-actions) { position: relative; padding-right: 40px; }
+  .table td.row-actions { position: absolute; top: 10px; right: 0; width: auto; padding: 0; }
+}

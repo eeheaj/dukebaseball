@@ -62,8 +62,7 @@ export default function Receipts() {
                   {r.image_path && <PhotoLink receiptId={r.id} />}
                 </td>
                 {/* logged_by stays empty until sign-in is built (DEV_NO_AUTH). */}
-<<<<<<< HEAD
-                <td>{r.logged_by ? "Staff" : "Not recorded"}</td>
+                <td data-label="Logged by">{r.logged_by ? "Staff" : "Not recorded"}</td>
                 <td className="row-actions">
                   <button
                     type="button"
@@ -78,9 +77,6 @@ export default function Receipts() {
                     <PencilIcon />
                   </button>
                 </td>
-=======
-                <td data-label="Logged by">{r.logged_by ? "Staff" : "Not recorded"}</td>
->>>>>>> origin/main
               </tr>
             ))}
             {data && shown.length === 0 && <tr><td colSpan={7} className="empty">No receipts match these filters.</td></tr>}
