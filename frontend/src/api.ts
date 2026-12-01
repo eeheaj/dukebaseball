@@ -1,3 +1,6 @@
+import { shrinkImage } from "./shrinkImage";
+import { clearApiCache } from "./useApi";
+
 // Types mirror backend/app/schemas/*.py. Keep them in sync (or generate from /openapi.json later).
 
 // Local dev: "" (Vite proxies /api to the backend). Netlify: the Render URL, set as VITE_API_URL.
@@ -109,16 +112,20 @@ export const getPartnership = (id: string) => request<Partnership>(`/partnership
 
 export const getProgress = (id: string) => request<PartnershipProgress>(`/partnerships/${id}/progress`);
 
-export const createPartnership = (body: PartnershipCreate) => request<Partnership>("/partnerships", json(body));
+/** Runs a save, then forgets cached page data so every page shows the new totals. */
+const saving = <T,>(p: Promise<T>) => p.then((r) => (clearApiCache(), r));
+
+export const createPartnership = (body: PartnershipCreate) =>
+  saving(request<Partnership>("/partnerships", json(body)));
 
 export const getOverview = () => request<Overview>("/overview");
 
 export const listReceipts = (partnershipId?: string) =>
   request<Receipt[]>(partnershipId ? `/receipts?partnership_id=${encodeURIComponent(partnershipId)}` : "/receipts");
 
-export function scanReceipt(file: File) {
+export async function scanReceipt(file: File) {
   const form = new FormData();
-  form.append("image", file);
+  form.append("image", await shrinkImage(file));
   return request<OcrResult>("/ocr/receipt", { method: "POST", body: form });
 }
 
@@ -145,4 +152,4 @@ export async function openReceiptPhoto(receiptId: string) {
 export const validateReceipt = (receipt: ReceiptCreate, ocr: OcrResult | null) =>
   request<string[]>("/receipts/validate", json({ receipt, ocr }));
 
-export const createReceipt = (receipt: ReceiptCreate) => request<{ id: string }>("/receipts", json(receipt));
+export const createReceipt = (receipt: ReceiptCreate) => saving(request<{ id: string }>("/receipts", json(receipt)));

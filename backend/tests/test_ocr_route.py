@@ -55,7 +55,7 @@ def test_scan_returns_fields_path_and_suggestion(api):
     r = client.post("/api/ocr/receipt", files={"image": ("r.jpg", _jpeg(), "image/jpeg")})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["vendor"] == "CHICK-FIL-A #0123 DURHAM"
+    assert body["vendor"] == "Chick-fil-A Durham"  # the partner's spelling, not the OCR text
     assert body["purchase_date"] == date(2026, 10, 14).isoformat()
     assert body["total"] == 68.26
     assert body["image_path"] == "2026-11/fake.jpg"
@@ -73,3 +73,27 @@ def test_rejects_non_image(api):
 def test_preprocess_handles_small_image():
     img = ocr_service.preprocess(_jpeg())
     assert img.mode == "L" and img.width == 1000
+
+
+def test_preprocess_shrinks_large_photo():
+    buf = io.BytesIO()
+    Image.new("RGB", (3024, 4032), "white").save(buf, "JPEG")
+    img = ocr_service.preprocess(buf.getvalue())
+    assert max(img.size) == ocr_service.MAX_SIDE and img.size == (1500, 2000)
+
+
+def test_second_pass_only_when_first_read_is_bad(monkeypatch):
+    calls = []
+
+    def fake_extract(_b, psm=6):
+        calls.append(psm)
+        return "~~ ## ~~" if psm == 6 else RECEIPT_TEXT
+
+    monkeypatch.setattr(ocr_service, "extract_text", fake_extract)
+    r = ocr_service.scan_receipt(b"img")
+    assert calls == [6, 4] and r.total == 68.26
+
+    calls.clear()
+    monkeypatch.setattr(ocr_service, "extract_text", lambda _b, psm=6: calls.append(psm) or RECEIPT_TEXT)
+    ocr_service.scan_receipt(b"img")
+    assert calls == [6]

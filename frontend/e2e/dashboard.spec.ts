@@ -178,3 +178,31 @@ test.describe("on a phone", () => {
     await expect(page.getByTestId("capture-file")).toHaveAttribute("capture", "environment");
   });
 });
+
+test("a big phone photo is shrunk to a JPEG before upload", async ({ page }) => {
+  const api = await installFakeApi(page);
+  api.ocrResult = { vendor: "Durham Bagel", purchase_date: rel(-1), total: 9.5, line_items: [], raw_text: "", image_path: null, suggested_partnership_id: null };
+  await page.goto("/");
+  // A noisy 3000x4000 PNG (noise so it can't compress small), made in the browser.
+  const big = Buffer.from(
+    await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 3000;
+      c.height = 4000;
+      const ctx = c.getContext("2d")!;
+      const img = ctx.createImageData(c.width, c.height);
+      for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : (i * 2654435761) % 251;
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL("image/png").split(",")[1];
+    }),
+    "base64",
+  );
+  const upload = page.waitForRequest((r) => r.url().endsWith("/api/ocr/receipt"));
+  await page.getByRole("button", { name: /Add Receipts/ }).click();
+  await page.getByTestId("add-receipt-file").setInputFiles({ name: "IMG_0001.png", mimeType: "image/png", buffer: big });
+  const body = (await upload).postDataBuffer()!;
+  expect(body.toString("latin1")).toContain('filename="IMG_0001.jpg"');
+  expect(body.toString("latin1")).toContain("Content-Type: image/jpeg");
+  expect(body.length).toBeLessThan(big.length / 2);
+  await expect(page.getByLabel("Vendor *")).toHaveValue("Durham Bagel");
+});

@@ -10,7 +10,7 @@ import { useApi } from "../useApi";
 
 export default function PartnershipDetail() {
   const { id = "" } = useParams();
-  const { data, error } = useApi(() => Promise.all([getPartnership(id), getProgress(id), listReceipts(id)]), [id]);
+  const { data, error } = useApi(`partnership:${id}`, () => Promise.all([getPartnership(id), getProgress(id), listReceipts(id)]), [id]);
 
   if (error) return <p className="banner error">Couldn't load this partnership: {error} <Link to="/partnerships">Back</Link></p>;
   if (!data) return <p className="loading">Loading…</p>;

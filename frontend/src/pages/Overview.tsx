@@ -9,7 +9,7 @@ import { useApi } from "../useApi";
 
 export default function Overview() {
   const navigate = useNavigate();
-  const { data, error } = useApi(() => Promise.all([getOverview(), loadDealRows(), listReceipts()]));
+  const { data, error } = useApi("overview", () => Promise.all([getOverview(), loadDealRows(), listReceipts()]));
 
   if (error) return <p className="banner error">Couldn't load the overview: {error}</p>;
   if (!data) return <p className="loading">Loading…</p>;

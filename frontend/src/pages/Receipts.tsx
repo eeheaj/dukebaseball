@@ -10,7 +10,7 @@ const RANGES = { all: "All dates", "7": "Last 7 days", "30": "Last 30 days", "90
 
 export default function Receipts() {
   const navigate = useNavigate();
-  const { data, error } = useApi(() => Promise.all([listReceipts(), getPartnerships()]));
+  const { data, error } = useApi("receipts", () => Promise.all([listReceipts(), getPartnerships()]));
   const [partnerId, setPartnerId] = useState("all");
   const [range, setRange] = useState<keyof typeof RANGES>("all");
 
