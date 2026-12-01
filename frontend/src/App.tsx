@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router";
 import Nav from "./components/Nav";
 import SetupBanner from "./components/SetupBanner";
 import CaptureReceipt from "./pages/CaptureReceipt";
+import EditReceipt from "./pages/EditReceipt";
 import NewPartnership from "./pages/NewPartnership";
 import Overview from "./pages/Overview";
 import PartnershipDetail from "./pages/PartnershipDetail";
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/partnerships/:id" element={<PartnershipDetail />} />
           <Route path="/receipts" element={<Receipts />} />
           <Route path="/receipts/new" element={<CaptureReceipt />} />
+          <Route path="/receipts/:id/edit" element={<EditReceipt />} />
           <Route path="*" element={<p className="empty">Page not found.</p>} />
         </Routes>
       </main>

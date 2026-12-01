@@ -72,7 +72,7 @@ export async function installFakeApi(page: Page): Promise<FakeApi> {
     const url = new URL(req.url());
     const path = url.pathname.replace(/^\/api/, "");
     const method = req.method();
-    const body = method === "POST" && req.headers()["content-type"]?.includes("json") ? req.postDataJSON() : null;
+    const body = (method === "POST" || method === "PUT") && req.headers()["content-type"]?.includes("json") ? req.postDataJSON() : null;
     api.calls.push({ method, path, body });
     const json = (data: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
     const { partnerships, receipts } = api.db;
@@ -115,6 +115,12 @@ export async function installFakeApi(page: Page): Promise<FakeApi> {
       const created = { ...(body as object), id: `r-new-${receipts.length}`, logged_by: null } as R;
       receipts.push(created);
       return json(created, 201);
+    }
+    if ((m = path.match(/^\/receipts\/([^/]+)$/)) && ["GET", "PUT"].includes(method)) {
+      const i = receipts.findIndex((x) => x.id === m![1]);
+      if (i < 0) return json({ detail: "Receipt not found" }, 404);
+      if (method === "PUT") receipts[i] = { ...receipts[i], ...(body as object) };
+      return json(receipts[i]);
     }
     if ((m = path.match(/^\/receipts\/([^/]+)\/image-url$/))) {
       const r = receipts.find((x) => x.id === m![1]);

@@ -206,3 +206,38 @@ test("a big phone photo is shrunk to a JPEG before upload", async ({ page }) => 
   expect(body.length).toBeLessThan(big.length / 2);
   await expect(page.getByLabel("Vendor *")).toHaveValue("Durham Bagel");
 });
+
+test("pencil on a receipt row opens the edit form; saving updates the table", async ({ page }) => {
+  const api = await installFakeApi(page);
+  await page.goto("/receipts");
+  const row = page.getByRole("row", { name: /Bus to Georgia Tech|\$2,150\.00/ });
+  await row.getByRole("button", { name: "Edit receipt from Carolina Charter Bus" }).click();
+
+  // The pencil opens the editor, not the partnership the row links to.
+  await expect(page).toHaveURL(/\/receipts\/[^/]+\/edit$/);
+  await expect(page.getByRole("heading", { name: "Edit receipt" })).toBeVisible();
+  await expect(page.getByLabel("Vendor *")).toHaveValue("Carolina Charter Bus");
+  await expect(page.getByLabel("Total $ *")).toHaveValue("2150.00");
+  await expect(page.getByLabel("Partnership *")).toHaveValue("p-ccb");
+
+  await page.getByLabel("Vendor *").fill("Carolina Charter Bus Co");
+  await page.getByLabel("Total $ *").fill("2200");
+  await page.getByLabel("Trip / event").fill("Bus to Georgia Tech");
+  await page.getByRole("button", { name: "Save changes" }).click();
+
+  await expect(page).toHaveURL(/\/receipts$/);
+  const put = api.calls.find((c) => c.method === "PUT");
+  expect(put?.body).toMatchObject({ vendor: "Carolina Charter Bus Co", amount: 2200, event: "Bus to Georgia Tech", partnership_id: "p-ccb" });
+  await expect(page.getByRole("row", { name: /Carolina Charter Bus Co/ })).toContainText("$2,200.00");
+});
+
+test("cancel on the edit form changes nothing", async ({ page }) => {
+  const api = await installFakeApi(page);
+  await page.goto("/receipts");
+  await page.getByRole("button", { name: /^Edit receipt from/ }).first().click();
+  await page.getByLabel("Vendor *").fill("Something else");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(/\/receipts$/);
+  expect(api.calls.some((c) => c.method === "PUT")).toBe(false);
+  await expect(page.getByText("Something else")).toHaveCount(0);
+});

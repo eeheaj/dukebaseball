@@ -83,3 +83,7 @@ class ReceiptRepo:
 
     def create(self, data: dict) -> dict:
         return self.db.table("receipts").insert(data).execute().data[0]
+
+    def update(self, receipt_id: str, data: dict) -> dict | None:
+        rows = self.db.table("receipts").update(data).eq("id", receipt_id).execute().data
+        return rows[0] if rows else None

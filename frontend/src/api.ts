@@ -153,3 +153,11 @@ export const validateReceipt = (receipt: ReceiptCreate, ocr: OcrResult | null) =
   request<string[]>("/receipts/validate", json({ receipt, ocr }));
 
 export const createReceipt = (receipt: ReceiptCreate) => saving(request<{ id: string }>("/receipts", json(receipt)));
+
+export const getReceipt = (id: string) => request<Receipt>(`/receipts/${encodeURIComponent(id)}`);
+
+/** Everything on a receipt that can be corrected after saving (not the photo or who logged it). */
+export type ReceiptUpdate = Omit<ReceiptCreate, "image_path">;
+
+export const updateReceipt = (id: string, receipt: ReceiptUpdate) =>
+  saving(request<Receipt>(`/receipts/${encodeURIComponent(id)}`, { ...json(receipt), method: "PUT" }));

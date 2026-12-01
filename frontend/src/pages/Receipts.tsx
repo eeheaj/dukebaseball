@@ -45,7 +45,7 @@ export default function Receipts() {
       <div className="panel">
         <table className="table">
           <thead>
-            <tr><th>Date</th><th>Partner</th><th>Vendor</th><th>Total</th><th>Photo</th><th>Logged by</th></tr>
+            <tr><th>Date</th><th>Partner</th><th>Vendor</th><th>Total</th><th>Photo</th><th>Logged by</th><th><span className="sr-only">Edit</span></th></tr>
           </thead>
           <tbody>
             {shown.map((r) => (
@@ -63,13 +63,36 @@ export default function Receipts() {
                 </td>
                 {/* logged_by stays empty until sign-in is built (DEV_NO_AUTH). */}
                 <td>{r.logged_by ? "Staff" : "Not recorded"}</td>
+                <td className="row-actions">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Edit receipt"
+                    aria-label={`Edit receipt from ${r.vendor}`}
+                    onClick={(e) => {
+                      e.stopPropagation(); // the row itself opens the partnership
+                      navigate(`/receipts/${r.id}/edit`);
+                    }}
+                  >
+                    <PencilIcon />
+                  </button>
+                </td>
               </tr>
             ))}
-            {data && shown.length === 0 && <tr><td colSpan={6} className="empty">No receipts match these filters.</td></tr>}
-            {!data && !error && <tr><td colSpan={6} className="empty">Loading…</td></tr>}
+            {data && shown.length === 0 && <tr><td colSpan={7} className="empty">No receipts match these filters.</td></tr>}
+            {!data && !error && <tr><td colSpan={7} className="empty">Loading…</td></tr>}
           </tbody>
         </table>
       </div>
     </>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
   );
 }

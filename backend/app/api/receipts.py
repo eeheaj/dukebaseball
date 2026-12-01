@@ -6,7 +6,7 @@ from supabase import Client
 
 from app.db.repositories import ReceiptImageStore, ReceiptRepo
 from app.deps import get_current_user, get_supabase
-from app.schemas.receipt import OcrResult, Receipt, ReceiptCreate
+from app.schemas.receipt import OcrResult, Receipt, ReceiptBase, ReceiptCreate
 from app.services.validation_service import find_flags
 
 router = APIRouter(prefix="/receipts", tags=["receipts"])
@@ -65,3 +65,26 @@ def create_receipt(body: ReceiptCreate, db: Client = Depends(get_supabase), user
     data = body.model_dump(mode="json")
     data["logged_by"] = user.id
     return ReceiptRepo(db).create(data)
+
+
+@router.get("/{receipt_id}", response_model=Receipt)
+def get_receipt(receipt_id: UUID, repo: ReceiptRepo = Depends(get_receipt_repo), _user=Depends(get_current_user)):
+    receipt = repo.get(str(receipt_id))
+    if not receipt:
+        raise HTTPException(404, "Receipt not found")
+    return receipt
+
+
+@router.put("/{receipt_id}", response_model=Receipt)
+def update_receipt(
+    receipt_id: UUID,
+    body: ReceiptBase,
+    repo: ReceiptRepo = Depends(get_receipt_repo),
+    _user=Depends(get_current_user),
+):
+    """Correct a saved receipt. The photo and who logged it stay as they were."""
+    # TODO: restrict to staff role once roles are wired up (the database policy already does).
+    receipt = repo.update(str(receipt_id), body.model_dump(mode="json"))
+    if not receipt:
+        raise HTTPException(404, "Receipt not found")
+    return receipt
