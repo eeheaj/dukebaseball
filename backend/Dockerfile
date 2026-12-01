@@ -14,6 +14,8 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+# Tesseract's multithreading is slower than one thread on a small shared CPU (Render free plan).
+ENV OMP_THREAD_LIMIT=1
 
 # Hosts like Render set $PORT. Sign-in is on unless DEV_NO_AUTH is set.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

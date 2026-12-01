@@ -9,7 +9,7 @@ def _normalize(name: str) -> str:
     return " ".join(w for w in words if w not in _STOPWORDS and not w.isdigit())
 
 
-def _score(vendor: str, company: str) -> float:
+def score(vendor: str, company: str) -> float:
     v, c = _normalize(vendor), _normalize(company)
     if not v or not c:
         return 0.0
@@ -28,7 +28,7 @@ def match_partnership(vendor: str | None, partnerships: list[dict], threshold: f
         return None
     best_id, best = None, 0.0
     for p in partnerships:
-        s = _score(vendor, p.get("company", ""))
+        s = score(vendor, p.get("company", ""))
         if s > best:
             best_id, best = p.get("id"), s
     return best_id if best >= threshold else None

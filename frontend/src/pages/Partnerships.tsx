@@ -13,7 +13,7 @@ const SORTS = {
 };
 
 export default function Partnerships() {
-  const { data, error } = useApi(loadDealRows);
+  const { data, error } = useApi("partnerships", loadDealRows);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("status");
 

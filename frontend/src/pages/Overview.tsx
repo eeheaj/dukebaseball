@@ -15,16 +15,8 @@ import { useMediaQuery } from "../useMediaQuery";
 // Clicking anything opens its detail without leaving the page: a side panel on wide
 // screens (the page shifts left to make room), a drop-down under the item on phones.
 export default function Overview() {
-  const { data, error } = useApi(() => Promise.all([getOverview(), loadDealRows(), listReceipts()]));
-  const wide = useMediaQuery("(min-width: 1000px)");
-  const [sel, setSel] = useState<Selection | null>(null);
-  const toggle = (s: Selection) => setSel((cur) => (sameItem(cur, s) ? null : s));
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSel(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const navigate = useNavigate();
+  const { data, error } = useApi("overview", () => Promise.all([getOverview(), loadDealRows(), listReceipts()]));
 
   if (error) return <p className="banner error">Couldn't load the overview: {error}</p>;
   if (!data) return <p className="loading">Loading…</p>;

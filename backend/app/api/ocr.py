@@ -1,3 +1,4 @@
+import asyncio
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -37,14 +38,22 @@ async def ocr_receipt(
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "Image is larger than 10 MB")
 
-    try:
-        result = await run_in_threadpool(scan_receipt, data)
-    except Exception as exc:
-        if type(exc).__name__ == "TesseractNotFoundError":
-            raise HTTPException(503, "Tesseract not installed; set TESSERACT_CMD in .env") from exc
-        raise HTTPException(422, f"Could not read image: {exc}") from exc
+    async def read_receipt():
+        # Partner names first (fast) so OCR can fill in a partner's name as the vendor.
+        rows = await run_in_threadpool(partnerships.list)
+        try:
+            result = await run_in_threadpool(scan_receipt, data, [p["company"] for p in rows])
+        except Exception as exc:
+            if type(exc).__name__ == "TesseractNotFoundError":
+                raise HTTPException(503, "Tesseract not installed; set TESSERACT_CMD in .env") from exc
+            raise HTTPException(422, f"Could not read image: {exc}") from exc
+        return rows, result
 
-    result.image_path = await run_in_threadpool(store.upload, data, content_type)
-    suggestion = match_partnership(result.vendor, partnerships.list())
+    # Store the photo while OCR runs instead of after it.
+    (rows, result), image_path = await asyncio.gather(
+        read_receipt(), run_in_threadpool(store.upload, data, content_type)
+    )
+    result.image_path = image_path
+    suggestion = match_partnership(result.vendor, rows)
     result.suggested_partnership_id = UUID(str(suggestion)) if suggestion else None
     return result
